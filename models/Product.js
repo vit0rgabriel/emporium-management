@@ -17,10 +17,16 @@ const ProductSchema = new mongoose.Schema(
             required: true,
             trim: true
         },
+        details: {
+            description: { type: String },
+            brand: { type: String },
+            color: { type: String },
+            size: { type: String }
+        },
         available: {
             type: Boolean,
             default: true,
-        }
+        },
     },
     {
         collection: "products",

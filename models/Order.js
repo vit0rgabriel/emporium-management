@@ -1,13 +1,33 @@
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
+
+const orderItemSchema = new mongoose.Schema(
+    {
+        productId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Product",
+            required: true
+        },
+        quantity: {
+            type: Number,
+            required: true,
+            min: 1
+        },
+        price: {
+            type: Number,
+            required
+        }
+    },
+    {_id: false}
+)
 
 const OrderSchema = new mongoose.Schema(
     {
-        idProduct: {
+        productId: {
             type: mongoose.Schema.Types.ObjectId,
             required: true,
             trim: true
         },
-        idUser: {
+        userId: {
             type: mongoose.Schema.Types.ObjectId,
             required: true,
             trim: true
