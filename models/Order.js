@@ -22,11 +22,6 @@ const orderItemSchema = new mongoose.Schema(
 
 const OrderSchema = new mongoose.Schema(
     {
-        productId: {
-            type: mongoose.Schema.Types.ObjectId,
-            required: true,
-            trim: true
-        },
         userId: {
             type: mongoose.Schema.Types.ObjectId,
             required: true,
@@ -37,15 +32,18 @@ const OrderSchema = new mongoose.Schema(
             required: true,
             enum: ["cartao", "pix"],
         },
-        value: {
+        total: {
             type: Number,
             required: true,
-            trim: true
+            min: 0
         },
         items: {
-            type: Array,
+            type: [orderItemSchema],
             required: true,
-            trim: true
+            validate: {
+                validator: (items) => items.lenght > 0,
+                message: "O pedido deve possuir pelo menos um item"
+            }
         },
         status: {
             type: String,

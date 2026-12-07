@@ -1,36 +1,50 @@
 import Order from "../models/Order"
 
 const createOrder = async (data) => {
-    const { productId, userId, paymentMethod, value, items } = data
+    const { userId, paymentMethod, total, items } = data
 
-    if (!productId || !userId || !paymentMethod || !value ) {
-        const error = new Error("O id do produto, id do usuário, método de pagamento e valor  são obrigatórios.")
+    if (!userId || !paymentMethod || !total ) {
+        const error = new Error("O id do produto, id do usuário, método de pagamento e total  são obrigatórios.")
         error.statuscode = 400
         throw error
     }
 
+    const order1 = await Order.findById(userId)
+
+    if (!order1) {
+        const error = new Error("O id do usuário é obrigatório")
+        error.statuscode = 400
+        throw error
+    }
+
+    const orderExists = await Order.findOne({ userId })
+
+    if (orderExists) {
+        const error = new Error("O id do usuário já foi utilizado")
+        error.statusCode = 400
+        throw error
+    }
+
     const order = await Order.create({
-        productId,
         userId,
         paymentMethod,
-        value,
-        items
+        value
     })
 
     return {
         _id: order.id,
-        productId: order.productId,
         userId: order.userId,
         paymentMethod: order.paymentMethod,
-        value: order.value,
+        total: order.total,
         createdAt: order.createdAt,
         updatedAt: order.updatedAt
     }
 
-    return Product.findById(Product._id)
-        .populate("productId", "name category price")
+    return Order.findById(Order._id)
+        .populate("userId", "userId paymentMethod total ")
 }
 
 export default {
+    createOrder,
 
 }
