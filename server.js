@@ -32,6 +32,8 @@ app.use("/users", userRoutes)
 
 app.use("/orders", orderRoutes)
 
+app.use("/auth", authRoutes)
+
 app.use("/products", productRoutes)
 
 app.use((error, req, res, next) => {

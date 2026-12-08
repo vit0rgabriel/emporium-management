@@ -2,11 +2,18 @@ import orderService from "../services/orderService.js";
 
 const createOrder = async (req, res, next) => {
     try {
-        const product = await orderService.createOrder(req.body)
+        const { items, paymentMethod } = req.body
 
-        res.status(201).json({
+        const userId = req.user.id
+
+        const order = await orderService.createOrder(userId, {
+            items,
+            paymentMethod
+        })
+
+        return res.status(201).json({
             message: "Pedido criado com sucesso",
-            data: product,
+            order
         })
     } catch (error) {
         next(error)
@@ -15,5 +22,5 @@ const createOrder = async (req, res, next) => {
 
 export default {
     createOrder,
-    
+
 }

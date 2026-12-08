@@ -1,34 +1,37 @@
-import Order from "../models/Order"
+import Order from "../models/Order.js"
+import Product from "../models/Product.js"
 
-const createOrder = async (data) => {
-    const { userId, paymentMethod, total, items } = data
+const createOrder = async (userId, data) => {
+    const { paymentMethod, items } = data
 
-    if (!userId || !paymentMethod || !total ) {
-        const error = new Error("O id do produto, id do usuário, método de pagamento e total  são obrigatórios.")
-        error.statuscode = 400
-        throw error
-    }
+    const orderItems = [];
+    let total = 0
 
-    const order1 = await Order.findById(userId)
+    for (let i = 0; i < items.lenght; i++) {
+        const product = await Product.findById(items[i].productId);
 
-    if (!order1) {
-        const error = new Error("O id do usuário é obrigatório")
-        error.statuscode = 400
-        throw error
-    }
+        if (!product) {
+            throw new Error("Produto não encontrado")
+        }
 
-    const orderExists = await Order.findOne({ userId })
+        if (!Number.isInteger(items[i].quantity) || items[i].quantity <= 0) {
+            throw new Error("Quantidade inválida");
+        }
 
-    if (orderExists) {
-        const error = new Error("O id do usuário já foi utilizado")
-        error.statusCode = 400
-        throw error
+        orderItems.push({
+            productId: product._id,
+            quantity: items[i].quantity,
+            unitPrice: product.price
+        })
+
+        total = total + (product.price * items[i].quantity);
     }
 
     const order = await Order.create({
         userId,
-        paymentMethod,
-        value
+        items: orderItems,
+        total,
+        paymentMethod
     })
 
     return {
@@ -39,9 +42,6 @@ const createOrder = async (data) => {
         createdAt: order.createdAt,
         updatedAt: order.updatedAt
     }
-
-    return Order.findById(Order._id)
-        .populate("userId", "userId paymentMethod total ")
 }
 
 export default {

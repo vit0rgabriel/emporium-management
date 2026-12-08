@@ -3,7 +3,7 @@ import Product from "../models/Product.js";
 const createProduct = async (data) => {
     const { name, category, price } = data
 
-    if (!name || !category || !price) {
+    if (!name || !category || !price ) {
         const error = new Error("Nome, categoria e preço são obrigatórios.")
         error.statuscode = 400
         throw error
@@ -13,25 +13,15 @@ const createProduct = async (data) => {
         name,
         category,
         price,
-        available
     })
 
-    return {
-        _id: product.id,
-        name: product.name,
-        category: product.category,
-        price: product.price,
-        createdAt: product.createdAt,
-        updatedAt: product.updatedAt
-    }
+    console.log(product)
 
-    return Product.findById(Product._id)
-        .populate("productId", "name category price")
+    return product
 }
 
 const getAllProducts = async () => {
     return Product.find()
-        .populate("userId")
 }
 
 const getProductById = async (id) => {
@@ -90,8 +80,6 @@ const updateStatus = async (id, data) => {
         runValidators: true
     })
 
-        .populate("productId", "name category price details available")
-
     if (!product) {
         const error = new Error("Produto não encontrado")
         error.statusCode = 404
@@ -114,7 +102,7 @@ const updateProduct = async (id, data) => {
 }
 
 const deleteProduct = async (id) => {
-    const product = await Product.findByIdAndDelete()
+    const product = await Product.findByIdAndDelete(id)
 
     if (!product) {
         const error = new Error("Produto não encontrado")

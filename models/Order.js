@@ -14,7 +14,7 @@ const orderItemSchema = new mongoose.Schema(
         },
         price: {
             type: Number,
-            required
+            required: true
         }
     },
     {_id: false}
@@ -40,10 +40,6 @@ const OrderSchema = new mongoose.Schema(
         items: {
             type: [orderItemSchema],
             required: true,
-            validate: {
-                validator: (items) => items.lenght > 0,
-                message: "O pedido deve possuir pelo menos um item"
-            }
         },
         status: {
             type: String,

@@ -11,15 +11,13 @@ router.get("/", authMiddleware, adminMiddleware, productController.getAllProduct
 
 router.get("/:id", productController.getProductById)
 
-router.get("/:productId", authMiddleware, productController.getProductByProductId)
+router.get("/:category/categoria", authMiddleware, productController.getProductsByCategory)
 
-router.get("/:category", authMiddleware, productController.getProductsByCategory)
+router.get("/:id/details", productController.getProductDetailsByProductId)
 
-router.get("/:productId/details", productController.getProductDetailsByProductId)
+router.patch("/:id/update", authMiddleware, adminMiddleware, productController.updateStatus)
 
-router.put("/:id/update", authMiddleware, adminMiddleware, productController.updateStatus)
-
-router.patch("/:id/update", authMiddleware, adminMiddleware, productController.updateProduct)
+router.put("/:id/update", authMiddleware, adminMiddleware, productController.updateProduct)
 
 router.delete("/:id/delete", authMiddleware, adminMiddleware, productController.deleteProduct)
 
