@@ -44,7 +44,7 @@ const OrderSchema = new mongoose.Schema(
         status: {
             type: String,
             enum: ["em preparação", "pendente", "retirado", "pronto para retirada"],
-            required: true
+            default: "pendente"
         }
     },
     {
