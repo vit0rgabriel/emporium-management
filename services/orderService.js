@@ -7,7 +7,7 @@ const createOrder = async (userId, data) => {
     const orderItems = [];
     let total = 0
 
-    for (let i = 0; i < items.lenght; i++) {
+    for (let i = 0; i < items.length; i++) {
         const product = await Product.findById(items[i].productId);
 
         if (!product) {
@@ -37,8 +37,10 @@ const createOrder = async (userId, data) => {
     return {
         _id: order.id,
         userId: order.userId,
+        items: order.items,
         paymentMethod: order.paymentMethod,
         total: order.total,
+        status: order.status,
         createdAt: order.createdAt,
         updatedAt: order.updatedAt
     }
