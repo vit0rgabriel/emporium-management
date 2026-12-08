@@ -7,4 +7,8 @@ const router = express.Router()
 
 router.post("/", authMiddleware, orderController.createOrder)
 
+router.get("/skills", authMiddleware, adminMiddleware, orderController.getAllOrders)
+
+router.get("/:id", authMiddleware, orderController.getOrderById)
+
 export default router

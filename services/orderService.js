@@ -21,7 +21,7 @@ const createOrder = async (userId, data) => {
         orderItems.push({
             productId: product._id,
             quantity: items[i].quantity,
-            unitPrice: product.price
+            price: product.price
         })
 
         total = total + (product.price * items[i].quantity);
@@ -46,7 +46,26 @@ const createOrder = async (userId, data) => {
     }
 }
 
+const getAllOrders = async () => {
+    return Order.find()
+}
+
+const getOrderById = async (id) => {
+    const order = await Order.findById(id)
+
+    if (!order) {
+        throw new Error("Pedido não encontrado")
+    }
+
+    return order
+}
+
+const getMyOrders = async () => {
+    
+}
+
 export default {
     createOrder,
-
+    getAllOrders,
+    getOrderById
 }
