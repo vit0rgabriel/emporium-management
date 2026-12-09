@@ -31,7 +31,7 @@ const getProductById = async (req, res, next) => {
         const product = await productService.getProductById(req.params.id)
 
         res.status(200).json({
-            message: "Produtos mostrados com sucesso",
+            message: "Produto mostrado com sucesso",
             data: product
         })
     } catch (error) {
@@ -83,7 +83,7 @@ const updateStatus = async (req, res, next) => {
         const product = await productService.updateStatus(req.params.id, req.body)
 
         res.status(200).json({
-            message: "Produto mostrado com sucesso",
+            message: "Produto atualizado com sucesso",
             data: product
         })
     } catch (error) {
@@ -96,7 +96,7 @@ const updateProduct = async (req, res, next) => {
         const product = await productService.updateProduct(req.params.id, req.body)
 
         res.status(200).json({
-            message: "Produto mostrado com sucesso",
+            message: "Produto atualizado com sucesso",
             data: product
         })
     } catch (error) {
@@ -109,7 +109,7 @@ const deleteProduct = async (req, res, next) => {
         const product = await productService.deleteProduct(req.params.id)
      
         res.status(200).json({
-            message: "Produto mostrado com sucesso",
+            message: "Produto deletado com sucesso",
             data: product
         })
     } catch (error) {

@@ -25,7 +25,7 @@ const getAllOrders = async (req, res, next) => {
         const order = await orderService.getAllOrders()
 
         return res.status(200).json({
-            message: "Pedido criado com sucesso",
+            message: "Pedido mostrados com sucesso",
             order
         })
     } catch (error) {
@@ -38,8 +38,60 @@ const getOrderById = async (req, res, next) => {
         const order = await orderService.getOrderById(req.params.id)
 
         return res.status(200).json({
-            message: "Pedido criado com sucesso",
+            message: "Pedido mostrado com sucesso",
             order
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const getMyOrders = async (req, res, next) => {
+    try {
+        const order = await orderService.getMyOrders(req.user._id)
+
+        return res.status(200).json({
+            message: "Pedido mostrado com sucesso",
+            order
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const countOrders = async (req, res, next) => {
+    try {
+        const order = await orderService.countEnrollments()
+
+        res.status(200).json({
+            message: "Pedido contado com sucesso",
+            count: order,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const getOrderByTotal = async (req, res, next) => {
+    try {
+        const order = await orderService.getOrderByTotal(req.params.min, req.params.max)
+
+        res.status(200).json({
+            message: "Pedido mostrado com sucesso",
+            data: order,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const updateOrder = async (req, res, next) => {
+    try {
+        const order = await orderService.updateOrder(req.params.id, req.body)
+
+        res.status(200).json({
+            message: "Pedido modificado com sucesso",
+            data: order,
         })
     } catch (error) {
         next(error)
@@ -49,5 +101,9 @@ const getOrderById = async (req, res, next) => {
 export default {
     createOrder,
     getAllOrders,
-    getOrderById
+    getOrderById,
+    getMyOrders,
+    countOrders,
+    getOrderByTotal,
+    updateOrder
 }

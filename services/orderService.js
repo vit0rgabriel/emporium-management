@@ -60,12 +60,55 @@ const getOrderById = async (id) => {
     return order
 }
 
-const getMyOrders = async () => {
-    
+const getMyOrders = async (userId) => {
+    const order = await Order.find({ userId: userId })
+
+    if (!order) {
+        throw new Error("Pedido não encontrado")
+    }
+
+    return order
+}
+
+const countOrders = async () => {
+    return Order.countDocuments()
+}
+
+const getOrderByTotal = async (min, max) => {
+    const order = await Order.find({
+        total: { $lt: max, $gt: min }
+    })
+
+    if (!order) {
+        const error = new Error("Venda não encontrada")
+        error.statusCode = 404
+        throw error
+    }
+
+    return order
+}
+
+const updateOrder = async (id) => {
+    const order = await Order.findByIdAndUpdate(id, data, {
+        new: true,
+        runValidators: true
+    })
+
+    if (!order) {
+        const error = new Error("Venda não encontrada")
+        error.statusCode = 404
+        throw error
+    }
+
+    return order
 }
 
 export default {
     createOrder,
     getAllOrders,
-    getOrderById
+    getOrderById,
+    getMyOrders,
+    countOrders,
+    getOrderByTotal,
+    updateOrder
 }
