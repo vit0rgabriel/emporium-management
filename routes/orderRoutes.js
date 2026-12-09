@@ -11,11 +11,14 @@ router.get("/skills", authMiddleware, adminMiddleware, orderController.getAllOrd
 
 router.get("/:id", authMiddleware, orderController.getOrderById)
 
-router.get("/myOrders/ord", authMiddleware, orderController.getMyOrders)
+router.get("//myOrders", authMiddleware, orderController.getMyOrders)
 
-router.get("/count", authMiddleware, adminMiddleware, orderController.countOrders)
+router.get("//count", authMiddleware, adminMiddleware, orderController.countOrders)
 
-router.get("/total", authMiddleware, adminMiddleware, orderController.getOrderByTotal)
+router.put("/:id", authMiddleware, orderController.updateOrder)
 
-router.put("/", authMiddleware, orderController.updateOrder)
+router.patch("/:id/status", authMiddleware, adminMiddleware, orderController.updateStatus)
+
+router.delete("/:id", authMiddleware, adminMiddleware, orderController.deleteOrder)
+
 export default router

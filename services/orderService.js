@@ -74,13 +74,14 @@ const countOrders = async () => {
     return Order.countDocuments()
 }
 
-const getOrderByTotal = async (min, max) => {
-    const order = await Order.find({
-        total: { $lt: max, $gt: min }
+const updateOrder = async (id, data) => {
+    const order = await Order.findByIdAndUpdate(id, data, {
+        new: true,
+        runValidators: true
     })
 
     if (!order) {
-        const error = new Error("Venda não encontrada")
+        const error = new Error("Pedido não encontrada")
         error.statusCode = 404
         throw error
     }
@@ -88,14 +89,23 @@ const getOrderByTotal = async (min, max) => {
     return order
 }
 
-const updateOrder = async (id) => {
-    const order = await Order.findByIdAndUpdate(id, data, {
-        new: true,
-        runValidators: true
-    })
+const updateStatus = async (id, data) => {
+    const order = await Order.findByIdAndUpdate(id, data)
 
     if (!order) {
-        const error = new Error("Venda não encontrada")
+        const error = new Error("Pedido não encontrada")
+        error.statusCode = 404
+        throw error
+    }
+
+    return order
+}
+
+const deleteOrder = async (id) => {
+    const order = await Order.findByIdAndDelete(id)
+
+    if (!order) {
+        const error = new Error("Pedido não encontrada")
         error.statusCode = 404
         throw error
     }
@@ -109,6 +119,7 @@ export default {
     getOrderById,
     getMyOrders,
     countOrders,
-    getOrderByTotal,
-    updateOrder
+    updateOrder,
+    updateStatus,
+    deleteOrder
 }

@@ -61,24 +61,11 @@ const getMyOrders = async (req, res, next) => {
 
 const countOrders = async (req, res, next) => {
     try {
-        const order = await orderService.countEnrollments()
+        const order = await orderService.countOrders()
 
         res.status(200).json({
             message: "Pedido contado com sucesso",
             count: order,
-        })
-    } catch (error) {
-        next(error)
-    }
-}
-
-const getOrderByTotal = async (req, res, next) => {
-    try {
-        const order = await orderService.getOrderByTotal(req.params.min, req.params.max)
-
-        res.status(200).json({
-            message: "Pedido mostrado com sucesso",
-            data: order,
         })
     } catch (error) {
         next(error)
@@ -98,12 +85,39 @@ const updateOrder = async (req, res, next) => {
     }
 }
 
+const updateStatus = async (req, res, next) => {
+    try {
+        const order = await orderService.updateOrder(req.params.id, req.body)
+      
+        res.status(200).json({
+            message: "Pedido modificado com sucesso",
+            data: order,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const deleteOrder = async (req, res, next) => {
+    try {
+        const order = await orderService.deleteOrder(req.params.id)
+     
+        res.status(200).json({
+            message: "Pedido modificado com sucesso",
+            data: order,
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
 export default {
     createOrder,
     getAllOrders,
     getOrderById,
     getMyOrders,
     countOrders,
-    getOrderByTotal,
-    updateOrder
+    updateOrder,
+    updateStatus,
+    deleteOrder
 }

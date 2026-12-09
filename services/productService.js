@@ -15,8 +15,6 @@ const createProduct = async (data) => {
         price,
     })
 
-    console.log(product)
-
     return product
 }
 
