@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 const register = async (data) => {
-  const { name, email, password, telefone, role } = data;
+  const { name, email, password, telefone } = data;
 
   if (!name || !email || !password) {
     throw new Error("Nome, email e senha são obrigatórios");
@@ -22,7 +22,7 @@ const register = async (data) => {
     email,
     password: hashedPassword,
     telefone,
-    role: role || "user",
+    role: "user",
     ativo: true,
   });
 
