@@ -19,6 +19,6 @@ router.put("/:id", authMiddleware, orderController.updateOrder)
 
 router.patch("/:id/status", authMiddleware, adminMiddleware, orderController.updateStatus)
 
-router.delete("/:id", authMiddleware, adminMiddleware, orderController.deleteOrder)
+router.delete("/:id", authMiddleware, orderController.deleteOrder)
 
 export default router
