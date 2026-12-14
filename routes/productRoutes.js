@@ -7,7 +7,7 @@ const router = express.Router()
 
 router.post("/", authMiddleware, adminMiddleware, productController.createProduct)
 
-router.get("/", authMiddleware, productController.getAllProducts)
+router.get("/", productController.getAllProducts)
 
 router.get("/:id", productController.getProductById)
 
