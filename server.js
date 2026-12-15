@@ -44,6 +44,10 @@ app.use((error, req, res, next) => {
     })
 })
 
+app.use(express.json({ limit: "10mb" }));
+
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
+
 const startServer = async () => {
     try {
         await connectDB()

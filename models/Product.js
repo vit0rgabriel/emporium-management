@@ -23,6 +23,10 @@ const ProductSchema = new mongoose.Schema(
             color: { type: String },
             size: { type: String }
         },
+        image: {
+            type: String,
+            default: ""
+        },
         available: {
             type: Boolean,
             default: true,
