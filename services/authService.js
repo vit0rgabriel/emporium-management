@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const register = async (data) => {
   const { name, email, password, telefone } = data;
@@ -21,7 +24,7 @@ const register = async (data) => {
     name,
     email,
     password: hashedPassword,
-    telefone,
+    telephone: telefone,
     role: "user",
     ativo: true,
   });
@@ -46,6 +49,10 @@ const login = async (data) => {
     throw new Error("Usuario inativo");
   }
 
+  if (!user.password) {
+    throw new Error("Esta conta utiliza login com Google. Entre pelo botão do Google.");
+  }
+
   const passwordIsCorrect = await bcrypt.compare(password, user.password);
 
   if (passwordIsCorrect === false) {
@@ -66,9 +73,64 @@ const login = async (data) => {
   return {
     user: {
       _id: user._id,
-      nome: user.nome,
+      name: user.name,
       email: user.email,
-      telefone: user.telefone,
+      telephone: user.telephone,
+      role: user.role,
+      ativo: user.ativo,
+    },
+    token,
+  };
+};
+
+const googleLogin = async (credential) => {
+  if (!credential) {
+    throw new Error("Token do Google não enviado");
+  }
+
+  const ticket = await googleClient.verifyIdToken({
+    idToken: credential,
+    audience: process.env.GOOGLE_CLIENT_ID,
+  });
+
+  const { sub: googleId, email, name } = ticket.getPayload();
+
+  let user = await User.findOne({ email });
+
+  if (!user) {
+    user = await User.create({
+      name,
+      email,
+      googleId,
+      role: "user",
+      ativo: true,
+    });
+  } else if (!user.googleId) {
+    user.googleId = googleId;
+    await user.save();
+  }
+
+  if (user.ativo === false) {
+    throw new Error("Usuario inativo");
+  }
+
+  const token = jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN,
+    },
+  );
+
+  return {
+    user: {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      telephone: user.telephone,
       role: user.role,
       ativo: user.ativo,
     },
@@ -79,4 +141,5 @@ const login = async (data) => {
 export default {
   register,
   login,
+  googleLogin,
 };

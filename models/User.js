@@ -16,8 +16,15 @@ const UserSchema = new mongoose.Schema(
         },
         password: {
             type: String,
-            required: true,
+            required: function () {
+                return !this.googleId;
+            },
             select: true
+        },
+        googleId: {
+            type: String,
+            unique: true,
+            sparse: true
         },
         telephone: {
             type: String,
@@ -37,6 +44,6 @@ const UserSchema = new mongoose.Schema(
         collection: "users",
         timestamps: true
     }
-)
+);
 
-export default mongoose.model("User", UserSchema)
+export default mongoose.model("User", UserSchema);

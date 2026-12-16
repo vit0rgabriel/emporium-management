@@ -26,7 +26,21 @@ const login = async (req, res, next) => {
   }
 };
 
+const googleLogin = async (req, res, next) => {
+  try {
+    const result = await authService.googleLogin(req.body.credential);
+
+    res.status(200).json({
+      message: "Login com Google realizado com sucesso",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   register,
-  login
+  login,
+  googleLogin,
 };
