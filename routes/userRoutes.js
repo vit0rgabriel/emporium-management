@@ -5,8 +5,9 @@ import adminMiddleware from "../middlewares/adminMiddleware.js"
 
 const router = express.Router()
 
- router.get("/me", authMiddleware, userController.getMe)
- router.get("/", authMiddleware, adminMiddleware, userController.getUsers)
- router.put("/me", authMiddleware, userController.updateMe)
+router.get("/me", authMiddleware, userController.getMe)
+router.get("/", authMiddleware, adminMiddleware, userController.getUsers)
+router.put("/me", authMiddleware, userController.updateMe)
+router.delete("/:id", authMiddleware, userController.deleteUser)
 
 export default router

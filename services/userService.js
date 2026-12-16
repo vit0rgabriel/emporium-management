@@ -31,7 +31,21 @@ const updateMe = async (userId, data) => {
     return user
 }
 
+const deleteUser = async (id) => {
+    const user = await User.findByIdAndDelete(id)
+
+    if (!user) {
+        const error = new Error("Usuário não encontrado")
+        error.statusCode = 404
+        throw error
+    }
+
+    return user
+}
+
+
 export default {
     getUsers,
-    updateMe
+    updateMe,
+    deleteUser
 }

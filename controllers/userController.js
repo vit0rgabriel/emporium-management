@@ -37,9 +37,23 @@ const updateMe = async (req, res, next) => {
     }
 }
 
+const deleteUser = async (req, res, next) => {
+    try {
+        const user = await userService.deleteUser(req.params.id)
+
+        res.status(200).json({
+            message: "Usuário deletado com sucesso",
+            data: user
+        })
+
+    } catch (error) {
+        next(error)
+    }
+}
 
 export default {
     getMe,
     getUsers,
-    updateMe
+    updateMe,
+    deleteUser
 }
