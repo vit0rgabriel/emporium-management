@@ -13,6 +13,46 @@ const createAuthError = (message, statusCode) => {
   return error;
 };
 
+const redactDiagnosticMessage = (message, credential) => {
+  let safeMessage = String(message ?? "Unknown Google token verification error");
+
+  if (typeof credential === "string" && credential) {
+    safeMessage = safeMessage.replaceAll(credential, "[REDACTED]");
+  }
+
+  for (const secret of [process.env.JWT_SECRET, process.env.MONGO_URI]) {
+    if (secret) {
+      safeMessage = safeMessage.replaceAll(secret, "[REDACTED_SECRET]");
+    }
+  }
+
+  return safeMessage
+    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED_JWT]")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+    .replace(/mongodb(?:\+srv)?:\/\/\S+/gi, "[REDACTED_MONGO_URI]");
+};
+
+const logGoogleTokenDiagnostics = (credential, error) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const diagnostics = {
+    googleClientIdConfigured: Boolean(clientId),
+    googleClientIdHasSurroundingWhitespace: Boolean(clientId && clientId !== clientId.trim()),
+    tokenSegmentCount: typeof credential === "string" ? credential.split(".").length : 0,
+  };
+
+  if (error) {
+    console.error("[Google Auth] ID token verification failed", {
+      ...diagnostics,
+      errorName: error.name || "Error",
+      errorMessage: redactDiagnosticMessage(error.message, credential),
+    });
+    return diagnostics;
+  }
+
+  console.info("[Google Auth] ID token verification started", diagnostics);
+  return diagnostics;
+};
+
 const createToken = (user) => {
   if (!process.env.JWT_SECRET || !process.env.JWT_EXPIRES_IN) {
     throw createAuthError("JWT_SECRET e JWT_EXPIRES_IN devem estar configurados", 500);
@@ -100,11 +140,13 @@ const login = async (data) => {
 };
 
 const googleLogin = async (credential) => {
+  const diagnostics = logGoogleTokenDiagnostics(credential);
+
   if (typeof credential !== "string" || !credential.trim()) {
     throw createAuthError("Token do Google não enviado", 400);
   }
 
-  if (!process.env.GOOGLE_CLIENT_ID) {
+  if (!diagnostics.googleClientIdConfigured) {
     throw createAuthError("GOOGLE_CLIENT_ID não está configurado", 500);
   }
 
@@ -115,9 +157,23 @@ const googleLogin = async (credential) => {
       audience: process.env.GOOGLE_CLIENT_ID,
     });
     payload = ticket.getPayload();
-  } catch {
+  } catch (error) {
+    logGoogleTokenDiagnostics(credential, error);
     throw createAuthError("Token do Google inválido", 401);
   }
+
+  if (payload?.aud !== process.env.GOOGLE_CLIENT_ID) {
+    console.error("[Google Auth] Verified token audience does not exactly match configured client ID", {
+      ...diagnostics,
+      audienceMatchesExactly: false,
+    });
+    throw createAuthError("O audience do token não corresponde ao GOOGLE_CLIENT_ID", 401);
+  }
+
+  console.info("[Google Auth] ID token verified", {
+    ...diagnostics,
+    audienceMatchesExactly: true,
+  });
 
   const { sub: googleId, email, name, email_verified: emailVerified } = payload || {};
   if (!googleId || !email || !emailVerified) {
