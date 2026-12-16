@@ -33,10 +33,11 @@ const redactDiagnosticMessage = (message, credential) => {
 };
 
 const logGoogleTokenDiagnostics = (credential, error) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const rawClientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = rawClientId?.trim();
   const diagnostics = {
     googleClientIdConfigured: Boolean(clientId),
-    googleClientIdHasSurroundingWhitespace: Boolean(clientId && clientId !== clientId.trim()),
+    googleClientIdHasSurroundingWhitespace: Boolean(rawClientId && rawClientId !== clientId),
     tokenSegmentCount: typeof credential === "string" ? credential.split(".").length : 0,
   };
 
@@ -140,13 +141,14 @@ const login = async (data) => {
 };
 
 const googleLogin = async (credential) => {
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const diagnostics = logGoogleTokenDiagnostics(credential);
 
   if (typeof credential !== "string" || !credential.trim()) {
     throw createAuthError("Token do Google não enviado", 400);
   }
 
-  if (!diagnostics.googleClientIdConfigured) {
+  if (!googleClientId) {
     throw createAuthError("GOOGLE_CLIENT_ID não está configurado", 500);
   }
 
@@ -154,7 +156,7 @@ const googleLogin = async (credential) => {
   try {
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: googleClientId,
     });
     payload = ticket.getPayload();
   } catch (error) {
@@ -162,7 +164,7 @@ const googleLogin = async (credential) => {
     throw createAuthError("Token do Google inválido", 401);
   }
 
-  if (payload?.aud !== process.env.GOOGLE_CLIENT_ID) {
+  if (payload?.aud !== googleClientId) {
     console.error("[Google Auth] Verified token audience does not exactly match configured client ID", {
       ...diagnostics,
       audienceMatchesExactly: false,
