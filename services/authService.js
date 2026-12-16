@@ -3,7 +3,32 @@ import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+// Instantiated without environment values because dotenv is loaded by server.js
+// after its imports have been evaluated. The expected audience is passed per request.
+const googleClient = new OAuth2Client();
+
+const createAuthError = (message, statusCode) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
+
+const createToken = (user) => {
+  if (!process.env.JWT_SECRET || !process.env.JWT_EXPIRES_IN) {
+    throw createAuthError("JWT_SECRET e JWT_EXPIRES_IN devem estar configurados", 500);
+  }
+
+  return jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN,
+    },
+  );
+};
 
 const register = async (data) => {
   const { name, email, password, telefone } = data;
@@ -59,16 +84,7 @@ const login = async (data) => {
     throw new Error("Senha incorreta");
   }
 
-  const token = jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: process.env.JWT_EXPIRES_IN,
-    },
-  );
+  const token = createToken(user);
 
   return {
     user: {
@@ -84,46 +100,63 @@ const login = async (data) => {
 };
 
 const googleLogin = async (credential) => {
-  if (!credential) {
-    throw new Error("Token do Google não enviado");
+  if (typeof credential !== "string" || !credential.trim()) {
+    throw createAuthError("Token do Google não enviado", 400);
   }
 
-  const ticket = await googleClient.verifyIdToken({
-    idToken: credential,
-    audience: process.env.GOOGLE_CLIENT_ID,
-  });
+  if (!process.env.GOOGLE_CLIENT_ID) {
+    throw createAuthError("GOOGLE_CLIENT_ID não está configurado", 500);
+  }
 
-  const { sub: googleId, email, name } = ticket.getPayload();
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw createAuthError("Token do Google inválido", 401);
+  }
 
-  let user = await User.findOne({ email });
+  const { sub: googleId, email, name, email_verified: emailVerified } = payload || {};
+  if (!googleId || !email || !emailVerified) {
+    throw createAuthError("A conta Google não possui email confirmado", 401);
+  }
+
+  const normalizedEmail = email.toLowerCase();
+  let user = await User.findOne({ googleId });
 
   if (!user) {
-    user = await User.create({
-      name,
-      email,
-      googleId,
-      role: "user",
-      ativo: true,
-    });
-  } else if (!user.googleId) {
-    user.googleId = googleId;
-    await user.save();
+    user = await User.findOne({ email: normalizedEmail });
+
+    if (user?.googleId && user.googleId !== googleId) {
+      throw createAuthError("Este email já está vinculado a outra conta Google", 409);
+    }
+
+    if (user?.ativo === false) {
+      throw createAuthError("Usuario inativo", 403);
+    }
+
+    if (user) {
+      user.googleId = googleId;
+      await user.save();
+    } else {
+      user = await User.create({
+        name: name || normalizedEmail,
+        email: normalizedEmail,
+        googleId,
+        role: "user",
+        ativo: true,
+      });
+    }
   }
 
   if (user.ativo === false) {
-    throw new Error("Usuario inativo");
+    throw createAuthError("Usuario inativo", 403);
   }
 
-  const token = jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: process.env.JWT_EXPIRES_IN,
-    },
-  );
+  const token = createToken(user);
 
   return {
     user: {
