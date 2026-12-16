@@ -3,8 +3,6 @@ import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 
-// Instantiated without environment values because dotenv is loaded by server.js
-// after its imports have been evaluated. The expected audience is passed per request.
 const googleClient = new OAuth2Client();
 
 const createAuthError = (message, statusCode) => {
